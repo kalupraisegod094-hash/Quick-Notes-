@@ -1,0 +1,548 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b19">
+<title>Quick Notes Neon</title>
+
+<style>
+*{box-sizing:border-box}
+
+:root{
+ --purple:#a855f7;
+ --blue:#438cff;
+ --cyan:#00e5ff;
+ --bg:#090b19;
+ --panel:rgba(23,25,51,.78);
+}
+
+body{
+ margin:0;
+ padding:22px;
+ min-height:100vh;
+ color:white;
+ font-family:Arial,sans-serif;
+ background:
+ radial-gradient(ellipse at 10% 5%,rgba(142,45,226,.25),transparent 40%),
+ radial-gradient(ellipse at 90% 35%,rgba(0,180,255,.18),transparent 40%),
+ radial-gradient(ellipse at 50% 100%,rgba(0,255,200,.12),transparent 45%),
+ var(--bg);
+}
+
+body:before{
+ content:"";
+ position:fixed;
+ inset:0;
+ pointer-events:none;
+ background:linear-gradient(135deg,transparent 40%,rgba(150,70,255,.04),transparent 70%);
+ animation:backgroundMove 9s ease-in-out infinite alternate;
+ z-index:-1;
+}
+
+@keyframes backgroundMove{
+ from{transform:translateX(-5%)}
+ to{transform:translateX(5%)}
+}
+
+header{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+}
+
+h1{
+ font-size:29px;
+ margin:8px 0;
+ background:linear-gradient(90deg,#fff,#bd8aff,#43dfff);
+ -webkit-background-clip:text;
+ background-clip:text;
+ color:transparent;
+}
+
+h2{font-size:21px}
+.sub,.muted{color:#a5a7c2;font-size:13px}
+
+button{
+ border:1px solid rgba(180,130,255,.35);
+ border-radius:12px;
+ padding:13px 16px;
+ background:linear-gradient(120deg,#8b43e8,#416eff);
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+ box-shadow:0 0 15px rgba(133,70,255,.25);
+ transition:.2s;
+}
+
+button:active{transform:scale(.96)}
+
+.nav{
+ display:flex;
+ gap:10px;
+ margin:27px 0;
+}
+
+.nav button{
+ flex:1;
+ background:rgba(30,32,59,.75);
+ color:#aaaecb;
+ box-shadow:none;
+}
+
+.nav button.active{
+ background:linear-gradient(110deg,#8c42ee,#357dff);
+ color:white;
+ box-shadow:0 0 20px rgba(135,75,255,.5);
+}
+
+.search,.taskInput,#noteTitle,#noteContent{
+ width:100%;
+ padding:16px;
+ margin:12px 0;
+ background:rgba(28,30,58,.8);
+ border:1px solid rgba(116,124,255,.3);
+ border-radius:13px;
+ color:white;
+ font-size:15px;
+ outline:none;
+ box-shadow:inset 0 0 12px rgba(85,80,255,.04);
+}
+
+input:focus,textarea:focus{
+ border-color:#a855f7;
+ box-shadow:0 0 14px rgba(168,85,247,.2);
+}
+
+#noteContent{
+ height:45vh;
+ resize:none;
+}
+
+.note,.task,.stat{
+ background:var(--panel);
+ border:1px solid rgba(127,112,255,.25);
+ border-radius:16px;
+ backdrop-filter:blur(14px);
+ -webkit-backdrop-filter:blur(14px);
+}
+
+.note{
+ padding:18px;
+ margin:14px 0;
+ border-left:3px solid var(--purple);
+ box-shadow:0 0 17px rgba(127,65,255,.12);
+ animation:appear .3s ease;
+}
+
+@keyframes appear{
+ from{opacity:0;transform:translateY(8px)}
+ to{opacity:1;transform:translateY(0)}
+}
+
+.note h3{
+ margin:0 0 10px;
+ font-size:18px;
+}
+
+.note p{
+ color:#c4c6db;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+ line-height:1.6;
+}
+
+.note small{
+ color:#69dfff;
+ font-size:11px;
+}
+
+.note-time{
+ display:block;
+ margin-top:10px;
+ color:#b78aff;
+ font-size:12px;
+}
+
+.actions{
+ display:flex;
+ gap:9px;
+ margin-top:15px;
+}
+
+.actions button{padding:9px 13px}
+
+.delete{
+ background:rgba(255,55,105,.13);
+ color:#ff8ca9;
+ border-color:rgba(255,80,120,.3);
+ box-shadow:none;
+}
+
+.task{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ padding:15px;
+ margin:12px 0;
+}
+
+.task input{
+ width:20px;
+ height:20px;
+ accent-color:#a855f7;
+}
+
+.task span{
+ flex:1;
+ overflow-wrap:anywhere;
+}
+
+.task.done span{
+ text-decoration:line-through;
+ color:#777;
+}
+
+.task button{padding:8px 12px}
+
+.stats{
+ display:flex;
+ gap:12px;
+ margin:18px 0;
+}
+
+.stat{
+ flex:1;
+ padding:16px;
+ box-shadow:0 0 15px rgba(0,170,255,.1);
+}
+
+.stat strong{
+ display:block;
+ font-size:25px;
+ margin-top:8px;
+ color:#75cfff;
+}
+
+.empty{
+ text-align:center;
+ color:#9295b3;
+ padding:50px 10px;
+}
+
+#editor{
+ display:none;
+ position:fixed;
+ inset:0;
+ background:
+ radial-gradient(ellipse at top right,rgba(139,55,255,.2),transparent 50%),
+ #090b19;
+ padding:22px;
+ z-index:5;
+ overflow-y:auto;
+}
+
+.editorButtons{
+ display:flex;
+ gap:10px;
+}
+
+.editorButtons button{flex:1}
+.cancel{background:#252740;box-shadow:none}
+
+.hidden{display:none}
+
+.section-label{
+ color:#9d8aff;
+ font-size:11px;
+ letter-spacing:2px;
+ text-transform:uppercase;
+}
+
+.footer{
+ text-align:center;
+ color:#656985;
+ font-size:11px;
+ padding:30px 0 10px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div>
+  <div class="section-label">YOUR PERSONAL SPACE</div>
+  <h1>Quick Notes ✦</h1>
+  <div class="sub">Capture ideas. Organize life.</div>
+ </div>
+ <div style="font-size:30px;color:#b98aff">✧</div>
+</header>
+
+<div class="nav">
+ <button id="notesTab" class="active"
+ onclick="showPage('notes')">✎ Notes</button>
+ <button id="tasksTab"
+ onclick="showPage('tasks')">✓ Tasks</button>
+</div>
+
+<section id="notesPage">
+
+ <header>
+  <h2>My Notes</h2>
+  <button onclick="openEditor()">+ New Note</button>
+ </header>
+
+ <input class="search" id="search"
+ placeholder="⌕ Search your notes..."
+ oninput="renderNotes()">
+
+ <div id="notesList"></div>
+
+</section>
+
+<section id="tasksPage" class="hidden">
+
+ <div class="section-label">STAY PRODUCTIVE</div>
+ <h2>My Tasks ✦</h2>
+ <p class="muted">Small steps. Big achievements.</p>
+
+ <div class="stats">
+  <div class="stat">
+   <span class="muted">Pending</span>
+   <strong id="pending">0</strong>
+  </div>
+  <div class="stat">
+   <span class="muted">Completed</span>
+   <strong id="completed">0</strong>
+  </div>
+ </div>
+
+ <input class="taskInput" id="taskInput"
+ placeholder="What do you need to do?"
+ onkeydown="if(event.key==='Enter')addTask()">
+
+ <button style="width:100%" onclick="addTask()">+ Add Task</button>
+
+ <div id="taskList" style="margin-top:20px"></div>
+
+</section>
+
+<div class="footer">QUICK NOTES • YOUR IDEAS, YOUR SPACE</div>
+
+<div id="editor">
+
+ <header>
+  <h2 id="editorHeading">New Note</h2>
+  <button class="cancel" onclick="closeEditor()">Close</button>
+ </header>
+
+ <div class="section-label">NOTE TITLE</div>
+ <input id="noteTitle" placeholder="Give your note a title...">
+
+ <div class="section-label">YOUR THOUGHTS</div>
+ <textarea id="noteContent"
+ placeholder="Start writing something wonderful..."></textarea>
+
+ <div class="editorButtons">
+  <button onclick="saveNote()">✦ Save Note</button>
+  <button class="cancel" onclick="closeEditor()">Cancel</button>
+ </div>
+
+</div>
+
+<script>
+
+let notes=JSON.parse(localStorage.getItem("quickNotes")||"[]");
+let tasks=JSON.parse(localStorage.getItem("quickTasks")||"[]");
+let editing=-1;
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ '&':'&amp;',
+ '<':'&lt;',
+ '>':'&gt;',
+ '"':'&quot;',
+ "'":'&#39;'
+ })[c]);
+}
+
+function formatTime(timestamp){
+ return new Date(timestamp).toLocaleString("en-GB",{
+  day:"2-digit",
+  month:"short",
+  year:"numeric",
+  hour:"2-digit",
+  minute:"2-digit",
+  hour12:true
+ }).replace(",", " •");
+}
+
+function showPage(page){
+ document.getElementById("notesPage").classList.toggle("hidden",page!=="notes");
+ document.getElementById("tasksPage").classList.toggle("hidden",page!=="tasks");
+ document.getElementById("notesTab").classList.toggle("active",page==="notes");
+ document.getElementById("tasksTab").classList.toggle("active",page==="tasks");
+}
+
+function openEditor(index=-1){
+ editing=index;
+ document.getElementById("editor").style.display="block";
+
+ document.getElementById("editorHeading").textContent=
+ index===-1?"New Note":"Edit Note";
+
+ document.getElementById("noteTitle").value=
+ index===-1?"":notes[index].title;
+
+ document.getElementById("noteContent").value=
+ index===-1?"":notes[index].content;
+}
+
+function closeEditor(){
+ document.getElementById("editor").style.display="none";
+}
+
+function saveNote(){
+
+ let title=document.getElementById("noteTitle").value.trim();
+ let content=document.getElementById("noteContent").value.trim();
+
+ if(!title&&!content){
+  alert("Write something first!");
+  return;
+ }
+
+ if(!title)title="Untitled Note";
+
+ if(editing===-1){
+
+  notes.unshift({
+   title,
+   content,
+   createdAt:Date.now()
+  });
+
+ }else{
+
+  notes[editing]={
+   ...notes[editing],
+   title,
+   content
+  };
+
+ }
+
+ localStorage.setItem("quickNotes",JSON.stringify(notes));
+
+ closeEditor();
+ renderNotes();
+}
+
+function deleteNote(index){
+ if(confirm("Delete this note?")){
+  notes.splice(index,1);
+  localStorage.setItem("quickNotes",JSON.stringify(notes));
+  renderNotes();
+ }
+}
+
+function renderNotes(){
+
+ let query=document.getElementById("search").value.toLowerCase();
+
+ let filtered=notes.map((n,i)=>({...n,index:i}))
+ .filter(n=>(n.title+" "+n.content).toLowerCase().includes(query));
+
+ document.getElementById("notesList").innerHTML=
+ filtered.length?
+
+ filtered.map(n=>{
+
+ let timestamp=n.createdAt?
+ formatTime(n.createdAt):
+ (n.date||"Previously saved note");
+
+ return `
+ <div class="note">
+  <h3>${escapeHTML(n.title)}</h3>
+  <p>${escapeHTML(n.content)}</p>
+  <span class="note-time">◷ Created: ${escapeHTML(timestamp)}</span>
+  <div class="actions">
+   <button onclick="openEditor(${n.index})">Edit</button>
+   <button class="delete" onclick="deleteNote(${n.index})">Delete</button>
+  </div>
+ </div>`;
+
+ }).join("")
+
+ :'<div class="empty">✧<br><br>No notes found.<br>Create your first note!</div>';
+
+}
+
+function addTask(){
+
+ let input=document.getElementById("taskInput");
+ let text=input.value.trim();
+
+ if(!text)return;
+
+ tasks.unshift({
+  text,
+  done:false
+ });
+
+ input.value="";
+ saveTasks();
+}
+
+function saveTasks(){
+ localStorage.setItem("quickTasks",JSON.stringify(tasks));
+ renderTasks();
+}
+
+function toggleTask(index){
+ tasks[index].done=!tasks[index].done;
+ saveTasks();
+}
+
+function deleteTask(index){
+ tasks.splice(index,1);
+ saveTasks();
+}
+
+function renderTasks(){
+
+ let pending=tasks.filter(t=>!t.done).length;
+ let completed=tasks.filter(t=>t.done).length;
+
+ document.getElementById("pending").textContent=pending;
+ document.getElementById("completed").textContent=completed;
+
+ document.getElementById("taskList").innerHTML=
+
+ tasks.length?
+
+ tasks.map((t,i)=>`
+ <div class="task ${t.done?'done':''}">
+  <input type="checkbox"
+   ${t.done?'checked':''}
+   onchange="toggleTask(${i})">
+  <span>${escapeHTML(t.text)}</span>
+  <button class="delete" onclick="deleteTask(${i})">×</button>
+ </div>
+ `).join("")
+
+ :'<div class="empty">✧<br><br>No tasks yet.<br>Add something you need to do!</div>';
+
+}
+
+renderNotes();
+renderTasks();
+
+</script>
+
+</body>
+</html>
